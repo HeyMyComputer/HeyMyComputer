@@ -1,0 +1,322 @@
+[
+  {
+    "id": "3d-studio",
+    "name": "3D Studio",
+    "installer": "3D-Studio-Setup-1.0.0.exe",
+    "icon": "3D Studio.ico",
+    "category": "Creative",
+    "description": "3D modeling and scene studio. Open-source alternative to Autodesk Maya and SketchUp.",
+    "license": "AGPL-3.0",
+    "source_path": "src/3d"
+  },
+  {
+    "id": "accounting",
+    "name": "Accounting",
+    "installer": "Accounting-Setup-1.0.0.exe",
+    "icon": "Accounting.ico",
+    "category": "Business",
+    "description": "Bookkeeping and accounting workspace. Alternative to QuickBooks Online, Xero, and Wave.",
+    "license": "MIT",
+    "source_path": "src/accounting"
+  },
+  {
+    "id": "audio-studio",
+    "name": "Audio Studio",
+    "installer": "Audio-Studio-Setup-1.0.0.exe",
+    "icon": "Audio Studio.ico",
+    "category": "Creative",
+    "description": "Waveform audio editor and studio. Alternative to Adobe Audition and Sound Forge.",
+    "license": "AGPL-3.0",
+    "source_path": "src/audio-studio"
+  },
+  {
+    "id": "backgammon",
+    "name": "Backgammon",
+    "installer": "Backgammon-Setup-1.0.0.exe",
+    "icon": "Backgammon.ico",
+    "category": "Games",
+    "description": "Play backgammon against the computer or a friend, locally or online.",
+    "license": "MIT",
+    "source_path": "src/backgammon"
+  },
+  {
+    "id": "building-design",
+    "name": "Building Design",
+    "installer": "Building-Design-Setup-1.0.0.exe",
+    "icon": "Building Design.ico",
+    "category": "Engineering",
+    "description": "Architectural and BIM design tool. Alternative to Autodesk Revit, ArchiCAD, and Vectorworks.",
+    "license": "AGPL-3.0",
+    "source_path": "src/building-design"
+  },
+  {
+    "id": "cad",
+    "name": "CAD",
+    "installer": "CAD-Setup-1.0.0.exe",
+    "icon": "cad.ico",
+    "category": "Engineering",
+    "description": "2D/3D computer-aided drafting. Alternative to AutoCAD, DraftSight, and BricsCAD.",
+    "license": "AGPL-3.0",
+    "source_path": "src/cad"
+  },
+  {
+    "id": "cap-table",
+    "name": "Cap Table",
+    "installer": "Cap-Table-Setup-1.0.0.exe",
+    "icon": "Cap Table.ico",
+    "category": "Business",
+    "description": "Equity and ownership ledger management. Alternative to Carta and Pulley.",
+    "license": "MIT",
+    "source_path": "src/cap-table"
+  },
+  {
+    "id": "checkers",
+    "name": "Checkers",
+    "installer": "Checkers-Setup-1.0.0.exe",
+    "icon": "Checkers.ico",
+    "category": "Games",
+    "description": "American checkers against the computer or a friend.",
+    "license": "MIT",
+    "source_path": "src/checkers"
+  },
+  {
+    "id": "chess",
+    "name": "Chess",
+    "installer": "Chess-Setup-1.0.0.exe",
+    "icon": "Chess.ico",
+    "category": "Games",
+    "description": "Play chess against the computer or a friend, with clocks and optional online play.",
+    "license": "MIT",
+    "source_path": "src/chess"
+  },
+  {
+    "id": "childcare",
+    "name": "Childcare",
+    "installer": "Childcare-Setup-1.0.0.exe",
+    "icon": "Childcare.ico",
+    "category": "Business",
+    "description": "Childcare operations and attendance tracker. Alternative to brightwheel, Procare, and HiMama.",
+    "license": "MIT",
+    "source_path": "src/childcare"
+  },
+  {
+    "id": "circuits",
+    "name": "Circuits",
+    "installer": "Circuits-Setup-1.0.0.exe",
+    "icon": "Circuits.ico",
+    "category": "Engineering",
+    "description": "Schematic and PCB circuit design. Alternative to Altium Designer, Eagle, and OrCAD.",
+    "license": "AGPL-3.0",
+    "source_path": "src/circuits"
+  },
+  {
+    "id": "contracts",
+    "name": "Contracts",
+    "installer": "Contracts-Setup-1.0.0.exe",
+    "icon": "Contracts.ico",
+    "category": "Business",
+    "description": "Contract repository and lifecycle tracking. Alternative to ContractSafe and Juro.",
+    "license": "MIT",
+    "source_path": "src/contracts"
+  },
+  {
+    "id": "crm",
+    "name": "CRM",
+    "installer": "CRM-Setup-1.0.0.exe",
+    "icon": "CRM.ico",
+    "category": "Business",
+    "description": "Customer relationship management and pipelines. Alternative to Salesforce, HubSpot, and Pipedrive.",
+    "license": "MIT",
+    "source_path": "src/crm"
+  },
+  {
+    "id": "documents",
+    "name": "Documents",
+    "installer": "Documents-Setup-1.0.0.exe",
+    "icon": "documents.ico",
+    "category": "Office",
+    "description": "Word processor and rich document editor. Alternative to Microsoft Word, Google Docs, and Pages.",
+    "license": "MIT",
+    "source_path": "src/documents"
+  },
+  {
+    "id": "expense",
+    "name": "Expense",
+    "installer": "Expense-Setup-1.0.0.exe",
+    "icon": "Expense.ico",
+    "category": "Business",
+    "description": "Expense reporting and receipt tracking. Alternative to Expensify, SAP Concur, and Zoho Expense.",
+    "license": "MIT",
+    "source_path": "src/expense"
+  },
+  {
+    "id": "field-service",
+    "name": "Field Service",
+    "installer": "Field-Service-Setup-1.0.0.exe",
+    "icon": "Field Service.ico",
+    "category": "Business",
+    "description": "Scheduling and job dispatch for field teams. Alternative to Jobber, Housecall Pro, and ServiceTitan.",
+    "license": "MIT",
+    "source_path": "src/field-service"
+  },
+  {
+    "id": "fleet",
+    "name": "Fleet",
+    "installer": "Fleet-Setup-1.0.0.exe",
+    "icon": "Fleet.ico",
+    "category": "Business",
+    "description": "Vehicle fleet and maintenance management. Alternative to Fleetio, Samsara, and Whip Around.",
+    "license": "MIT",
+    "source_path": "src/fleet"
+  },
+  {
+    "id": "invoicing",
+    "name": "Invoicing",
+    "installer": "Invoicing-Setup-1.0.0.exe",
+    "icon": "Invoicing.ico",
+    "category": "Business",
+    "description": "Client billing and invoice generator. Alternative to FreshBooks, Zoho Invoice, and Wave.",
+    "license": "MIT",
+    "source_path": "src/invoicing"
+  },
+  {
+    "id": "legal",
+    "name": "Legal",
+    "installer": "Legal-Setup-1.0.0.exe",
+    "icon": "legal.ico",
+    "category": "Business",
+    "description": "Legal matter and practice management. Alternative to Clio, MyCase, and PracticePanther.",
+    "license": "MIT",
+    "source_path": "src/legal"
+  },
+  {
+    "id": "music-studio",
+    "name": "Music Studio",
+    "installer": "Music-Studio-Setup-1.0.0.exe",
+    "icon": "Music Studio.ico",
+    "category": "Creative",
+    "description": "Digital audio workstation for music production. Alternative to FL Studio, Ableton Live, and Logic Pro.",
+    "license": "MIT",
+    "source_path": "src/music-studio"
+  },
+  {
+    "id": "parametric",
+    "name": "Parametric",
+    "installer": "Parametric-Setup-1.0.0.exe",
+    "icon": "Parametric.ico",
+    "category": "Engineering",
+    "description": "Parametric 3D solid modeling. Alternative to SolidWorks, Autodesk Fusion, and Inventor.",
+    "license": "AGPL-3.0",
+    "source_path": "src/parametric"
+  },
+  {
+    "id": "pdf",
+    "name": "PDF",
+    "installer": "PDF-Setup-1.0.0.exe",
+    "icon": "pdf.ico",
+    "category": "Office",
+    "description": "View, annotate, and edit PDF files offline. Alternative to Adobe Acrobat and PDF Expert.",
+    "license": "AGPL-3.0",
+    "source_path": "src/pdf"
+  },
+  {
+    "id": "photo-studio",
+    "name": "Photo Studio",
+    "installer": "Photo-Studio-Setup-1.0.0.exe",
+    "icon": "photostudio.ico",
+    "category": "Creative",
+    "description": "Raster image and photo editor. Alternative to Adobe Photoshop and Pixelmator.",
+    "license": "AGPL-3.0",
+    "source_path": "src/photo-studio"
+  },
+  {
+    "id": "presentation",
+    "name": "Presentation",
+    "installer": "Presentation-Setup-1.0.0.exe",
+    "icon": "presentation.ico",
+    "category": "Office",
+    "description": "Slide deck designer and presenter. Alternative to PowerPoint, Google Slides, and Keynote.",
+    "license": "AGPL-3.0",
+    "source_path": "src/presentation"
+  },
+  {
+    "id": "property-management",
+    "name": "Property Management",
+    "installer": "Property-Management-Setup-1.0.0.exe",
+    "icon": "Property Management.ico",
+    "category": "Business",
+    "description": "Rental and tenant management suite. Alternative to Buildium, AppFolio, and Rent Manager.",
+    "license": "MIT",
+    "source_path": "src/property-management"
+  },
+  {
+    "id": "solitaire",
+    "name": "Solitaire",
+    "installer": "Solitaire-Setup-1.0.0.exe",
+    "icon": "Solitaire.ico",
+    "category": "Games",
+    "description": "Klondike (draw 1 or 3, Vegas scoring) and Spider solitaire, with optional cloud saves.",
+    "license": "MIT",
+    "source_path": "src/solitaire"
+  },
+  {
+    "id": "spreadsheet",
+    "name": "Spreadsheet",
+    "installer": "Spreadsheet-Setup-1.0.0.exe",
+    "icon": "spreadsheet.ico",
+    "category": "Office",
+    "description": "Spreadsheets, formulas, and charts. Alternative to Microsoft Excel, Google Sheets, and Numbers.",
+    "license": "AGPL-3.0",
+    "source_path": "src/spreadsheet"
+  },
+  {
+    "id": "sudoku",
+    "name": "Sudoku",
+    "installer": "Sudoku-Setup-1.0.0.exe",
+    "icon": "Sudoku.ico",
+    "category": "Games",
+    "description": "Four difficulty levels, daily puzzles, and hints that explain the logic.",
+    "license": "MIT",
+    "source_path": "src/sudoku"
+  },
+  {
+    "id": "time-tracking",
+    "name": "Time Tracking",
+    "installer": "Time-Tracking-Setup-1.0.0.exe",
+    "icon": "Time Tracking.ico",
+    "category": "Productivity",
+    "description": "Track billable hours and project time. Alternative to Toggl Track, Harvest, and Clockify.",
+    "license": "MIT",
+    "source_path": "src/time-tracking"
+  },
+  {
+    "id": "vector-studio",
+    "name": "Vector Studio",
+    "installer": "Vector-Studio-Setup-1.0.0.exe",
+    "icon": "vectorstudio.ico",
+    "category": "Creative",
+    "description": "Vector graphics and illustration tool. Alternative to Adobe Illustrator, CorelDRAW, and Affinity Designer.",
+    "license": "AGPL-3.0",
+    "source_path": "src/vector-studio"
+  },
+  {
+    "id": "video-studio",
+    "name": "Video Studio",
+    "installer": "Video-Studio-Setup-1.0.0.exe",
+    "icon": "videostudio.ico",
+    "category": "Creative",
+    "description": "Timeline video editor. Alternative to CapCut, Premiere Pro, Final Cut Pro, and DaVinci Resolve.",
+    "license": "AGPL-3.0",
+    "source_path": "src/video-studio"
+  },
+  {
+    "id": "whiteboard",
+    "name": "Whiteboard",
+    "installer": "Whiteboard-Setup-1.0.0.exe",
+    "icon": "Whiteboard.ico",
+    "category": "Office",
+    "description": "Infinite canvas for diagrams and brainstorming. Alternative to Miro, Microsoft Whiteboard, and FigJam.",
+    "license": "AGPL-3.0",
+    "source_path": "src/whiteboard"
+  }
+]

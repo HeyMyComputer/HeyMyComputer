@@ -1,0 +1,13 @@
+{
+  "name": "My App",
+  "id": "my-app",
+  "version": "1.0.0",
+  "publisher": "",
+  "port": 8102,
+  "extensions": [],
+  "set_default_association": true,
+  "icon": "icon.ico",
+  "spa": false,
+  "extra_caddy": [],
+  "patches": []
+}

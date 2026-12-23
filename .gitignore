@@ -1,0 +1,31 @@
+# Built installers & executables (do NOT commit binaries)
+Built exe files/
+*.exe
+*.zip
+
+# Build & packaging output folders
+app-factory/build/
+app-factory/release/
+Packaging/build/
+Packaging/dist/
+build/
+dist/
+release/
+*.spec
+
+# App frontend build artifacts & local builder temp folders
+app-factory/apps/*/dist/
+builder/heyputer-work/
+builder/heyputer-windows-packages/
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

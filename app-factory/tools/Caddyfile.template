@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+}
+
+http://127.0.0.1:@@PORT@@ {
+	bind 127.0.0.1
+
+	# The launcher copies the double-clicked file into OPENED_DIR
+	handle_path /__opened/* {
+		root * "{$OPENED_DIR}"
+		header Cache-Control "no-store"
+		file_server
+	}
+
+	handle {
+		root * dist
+		# Always revalidate (cheap 304s locally) so an updated file is never served stale
+		header Cache-Control "no-cache"
+		@@EXTRA@@
+		file_server
+	}
+}

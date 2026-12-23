@@ -1,0 +1,88 @@
+<script>
+  /* "Open with" support. The desktop launcher starts the app with ?file=<name> and
+     serves that file at /__opened/<name>. Once the app has rendered, hand the file
+     to it, either through its file input or, failing that, as a drag-and-drop. */
+  (async () => {
+    const name = new URLSearchParams(location.search).get('file');
+    if (!name) return;
+    const log = (...a) => console.log('[open-with]', ...a);
+
+    // 1. Fetch the file
+    let file;
+    const ext = name.split('.').pop().toLowerCase();
+    const dotExt = '.' + ext;
+    try {
+      const res = await fetch('/__opened/' + encodeURIComponent(name), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      const mimeTypes = {
+        pdf: 'application/pdf',
+        docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        doc: 'application/msword',
+        xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        xls: 'application/vnd.ms-excel',
+        pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        ppt: 'application/vnd.ms-powerpoint',
+        txt: 'text/plain',
+        csv: 'text/csv',
+        json: 'application/json',
+        xml: 'application/xml',
+        html: 'text/html',
+        htm: 'text/html',
+        md: 'text/markdown',
+        png: 'image/png',
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        gif: 'image/gif',
+        svg: 'image/svg+xml',
+        webp: 'image/webp'
+      };
+      const guess = mimeTypes[ext];
+      // new File() does not inherit the blob's type, and apps often check file.type
+      file = new File([blob], name, { type: guess || blob.type || '' });
+      log('fetched', name, file.type, file.size + ' bytes');
+    } catch (e) {
+      log('could not fetch the file', e);
+      return;
+    }
+
+    // 2. Wait until the app has rendered and attached its listeners
+    const app = document.getElementById('app') || document.getElementById('root') || document.body;
+    const t0 = Date.now();
+    while (!(app && app.children.length) && Date.now() - t0 < 30000) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+
+    // 3. Deliver the file
+    const dt = new DataTransfer();
+    dt.items.add(file);
+
+    const accepts = (input) => {
+      const acc = (input.accept || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
+      if (!acc.length) return true;
+      const type = (file.type || '').toLowerCase();
+      return acc.some((a) => a === dotExt || a === type || (a.endsWith('/*') && type.startsWith(a.slice(0, -1))));
+    };
+    const input = [...document.querySelectorAll('input[type=file]')].find(accepts);
+
+    if (input) {
+      input.files = dt.files;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      log('delivered through <input type=file>', input);
+    } else {
+      const x = innerWidth / 2, y = innerHeight / 2;
+      const target = document.elementFromPoint(x, y) || app || document.body;
+      for (const type of ['dragenter', 'dragover', 'drop']) {
+        target.dispatchEvent(new DragEvent(type, {
+          bubbles: true, cancelable: true, dataTransfer: dt, clientX: x, clientY: y,
+        }));
+      }
+      log('no file input found; delivered as a drop on', target);
+    }
+
+    // Don't re-open the file if the page is reloaded
+    history.replaceState(null, '', location.pathname);
+  })();
+</script>
