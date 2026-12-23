@@ -109,7 +109,7 @@ See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) for the complete licens
 
 - The goal is to help average computer users (aka people who like to use .exe installers instead of building solutions from scratch or code) have local and offline access to free softwares.
 
-- The softwares included run with a very decent speed even on older devices. We hope this will help people who are on tight budget have access to good softwares without having to purchase new devices. We believe that making efficient softwares is one of the most efficient ways to reduce electronic waste and solve the shortage crisis the tech industry is facing.
+- The softwares included run with a very decent speed even on older devices and in principle they should work on Windows 10 and 11. We hope this will help people who are on tight budget have access to good softwares without having to purchase new devices. We believe that making efficient softwares is one of the most efficient ways to reduce electronic waste and solve the shortage crisis the tech industry is facing.
 
 - We count on the community for future releases.
 
