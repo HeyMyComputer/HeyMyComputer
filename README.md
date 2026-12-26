@@ -13,9 +13,9 @@
 
 </div>
 
-<!-- Uncomment after uploading screenshots to assets/:
+
 ![HeyMyComputer desktop hub displaying 32 offline Windows applications built from HeyPuter/everything](assets/heymycomputer-windows-app-hub.png)
--->
+
 
 ---
 
