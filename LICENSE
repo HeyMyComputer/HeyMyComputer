@@ -19,11 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-NOTE: This MIT License covers the packaging, launcher, and build scripts in
-this repository ONLY. Upstream applications from HeyPuter/everything and
-third-party tools (such as Caddy, psutil, PyInstaller, Inno Setup, and bundled
-web libraries) remain subject to their own licenses. In particular, several
-HeyPuter/everything applications are licensed under AGPL-3.0. See
-THIRD_PARTY_LICENSES.md and the LICENSES/ directory for full details.

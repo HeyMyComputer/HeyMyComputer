@@ -1,0 +1,16 @@
+HeyMyComputer — License Scope Notice
+====================================
+
+The MIT License in the LICENSE file covers ONLY the build scripts, launcher,
+and packaging hub UI in this repository.
+
+Upstream applications from https://github.com/HeyPuter/everything and
+third-party tools (Caddy, psutil, PyYAML, Pillow, PyInstaller, Inno Setup 6,
+and bundled web libraries/assets) remain subject to their own licenses.
+
+In particular, 15 upstream apps in HeyPuter/everything are licensed under
+GNU AGPL-3.0 (13 of which are bundled in the v1.0.0 release; email and notes
+are also AGPL-3.0 upstream if packaged in the future).
+
+See THIRD_PARTY_LICENSES.md and the LICENSES/ directory for full license
+texts, attribution, and modification disclosures.

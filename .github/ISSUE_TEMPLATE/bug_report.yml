@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report an issue with HeyMyComputer pipeline or one of the bundled apps
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Note: `v1.0.0` is a standalone snapshot and is not actively maintained by the original author. Issues help document problems for forks and future contributors.
+  - type: input
+    id: app_name
+    attributes:
+      label: Affected Stage or App
+      placeholder: "e.g., builder/, app-factory/, hub launcher, Documents, PDF, CAD"
+    validations:
+      required: true
+  - type: dropdown
+    id: os_version
+    attributes:
+      label: Windows Version
+      options:
+        - Windows 11 (64-bit)
+        - Windows 10 (64-bit)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser Used for App Mode
+      options:
+        - Microsoft Edge
+        - Google Chrome
+        - Not applicable (pipeline/hub issue)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Include steps to reproduce and whether you were online or offline.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (optional)
+      description: If an app failed to load, check `%LOCALAPPDATA%\<id>\server.log`.
+      render: text

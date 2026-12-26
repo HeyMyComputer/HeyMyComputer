@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HeyMyComputer — Windows Build Pipeline &amp; 32 Offline Apps for HeyPuter/everything</title>
+  <meta name="description" content="Local Windows build pipeline (builder, app-factory, hub) for turning HeyPuter/everything web apps into .bat/Caddy bundles, standalone .exe installers, and a self-contained 32-app hub." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://heymycomputer.github.io/HeyMyComputer/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="HeyMyComputer — Windows Build Pipeline &amp; 32 Offline Apps" />
+  <meta property="og:description" content="Turn HeyPuter/everything apps into .bat/Caddy bundles, standalone .exe installers, and a single self-contained hub. Includes the 32-app v1.0.0 release." />
+  <meta property="og:url" content="https://heymycomputer.github.io/HeyMyComputer/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "HeyMyComputer",
+    "operatingSystem": "Windows 10, Windows 11",
+    "applicationCategory": "UtilitiesApplication",
+    "description": "Local 3-stage Windows build pipeline (builder, app-factory, Packaging) and self-contained installer hub for running apps from HeyPuter/everything locally on Windows via Caddy. v1.0.0 bundles 32 offline-capable apps.",
+    "softwareVersion": "1.0.0",
+    "url": "https://heymycomputer.github.io/HeyMyComputer/",
+    "downloadUrl": "https://github.com/HeyMyComputer/HeyMyComputer/releases/latest",
+    "codeRepository": "https://github.com/HeyMyComputer/HeyMyComputer",
+    "license": "https://opensource.org/licenses/MIT",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>HeyMyComputer — Windows Build Pipeline &amp; Offline Installer Hub</h1>
+      <p class="lead">Turn any or all web apps from <code>HeyPuter/everything</code> into portable <code>.bat</code>/Caddy bundles, standalone <code>.exe</code> installers, and a single self-contained Windows 10/11 hub.</p>
+      <p>
+        <a class="cta" href="https://github.com/HeyMyComputer/HeyMyComputer/releases/latest">Download v1.0.0 (32 Apps)</a>
+        <a class="cta secondary" href="https://github.com/HeyMyComputer/HeyMyComputer">View Pipeline on GitHub</a>
+      </p>
+      <nav aria-label="App categories">
+        <a href="index.html">Home</a>
+        <a href="office-suite.html">Office Suite (5)</a>
+        <a href="creative-studios.html">Creative Studios (6)</a>
+        <a href="engineering-cad.html">Engineering &amp; CAD (4)</a>
+        <a href="business-tools.html">Business Tools (12)</a>
+        <a href="offline-games.html">Offline Games (5)</a>
+      </nav>
+    </header>
+
+    <main>
+      <section>
+        <h2>How the 3-Stage Pipeline Works</h2>
+        <div class="pipeline">
+          <div class="stage">
+            <strong>1. builder/ — Portable Bundles</strong>
+            <p>Turns a local <code>HeyPuter/everything</code> ZIP or folder into portable Windows ZIPs containing <code>dist/</code>, <code>caddy.exe</code>, <code>Caddyfile</code>, and a <code>.bat</code> launcher.</p>
+          </div>
+          <div class="stage">
+            <strong>2. app-factory/ — .exe Installers</strong>
+            <p>Packages any or all built <code>dist/</code> folders into standalone Windows installers using PyInstaller, psutil, Caddy, and Inno Setup 6 with local file-open support.</p>
+          </div>
+          <div class="stage">
+            <strong>3. Packaging/ — Self-Contained Hub</strong>
+            <p>Embeds cataloged <code>.exe</code> installers into a single <code>HeyMyComputer.exe</code> hub (<code>ZIP_STORED</code> overlay) that extracts and launches one installer on demand.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Apps Included in the <code>v1.0.0</code> Release (32)</h2>
+        <div class="grid">
+          <div class="card"><h3><a href="office-suite.html">Office Suite (5)</a></h3><p>Documents, PDF, Presentation, Spreadsheet, and Whiteboard — offline alternatives to Microsoft Word, Excel, PowerPoint, Adobe Acrobat, and Miro.</p></div>
+          <div class="card"><h3><a href="creative-studios.html">Creative Studios (6)</a></h3><p>3D Studio, Audio Studio, Music Studio, Photo Studio, Vector Studio, and Video Studio — offline alternatives to Adobe and Autodesk creative tools.</p></div>
+          <div class="card"><h3><a href="engineering-cad.html">Engineering &amp; CAD (4)</a></h3><p>Building Design, CAD, Circuits, and Parametric — offline alternatives to AutoCAD, SolidWorks, Revit, and Altium Designer.</p></div>
+          <div class="card"><h3><a href="business-tools.html">Business Tools (12)</a></h3><p>Accounting, Cap Table, Childcare, Contracts, CRM, Expense, Field Service, Fleet, Invoicing, Legal, Property Management, and Time Tracking.</p></div>
+          <div class="card"><h3><a href="offline-games.html">Offline Games (5)</a></h3><p>Classic ad-free Backgammon, Checkers, Chess, Solitaire, and Sudoku running locally on Windows.</p></div>
+        </div>
+      </section>
+
+      <section class="notice">
+        <strong>Independent Project &amp; Trademark Notice:</strong> HeyMyComputer is not affiliated with, endorsed by, or sponsored by Puter Technologies Inc. or any commercial software vendor referenced on this site. Commercial product names are used strictly in plain text for identification and category comparison (nominative fair use). All trademarks belong to their respective owners.
+      </section>
+
+      <section>
+        <h2>Requirements &amp; Verification (<code>v1.0.0</code>)</h2>
+        <ul>
+          <li><strong>OS:</strong> Windows 10 or Windows 11 (64-bit)</li>
+          <li><strong>Browser:</strong> Microsoft Edge or Google Chrome (used in app mode)</li>
+          <li><strong>Cold startup:</strong> ~15 seconds while the single-file archive initializes</li>
+          <li><strong>SHA-256:</strong> <code>7C9443B92309791C49EB4625EE190F0112411FA7CD214CD5B3C074ED47B28F25</code></li>
+          <li><strong>Offline note:</strong> No cloud backend services are bundled; features requiring Puter login, cloud storage, remote APIs, or online play may still require internet access.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>Build scripts &amp; hub UI: <a href="https://github.com/HeyMyComputer/HeyMyComputer/blob/main/LICENSE">MIT License</a> (<a href="https://github.com/HeyMyComputer/HeyMyComputer/blob/main/NOTICE">NOTICE</a>) · Upstream apps: mixed MIT &amp; AGPL-3.0 (<a href="https://github.com/HeyMyComputer/HeyMyComputer/blob/main/THIRD_PARTY_LICENSES.md">full audit</a>) · Upstream: <a href="https://github.com/HeyPuter/everything">HeyPuter/everything</a> (v1.0.0 built from an unpinned snapshot on or before Dec 23, 2026).</p>
+    </footer>
+  </div>
+</body>
+</html>

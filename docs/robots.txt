@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://heymycomputer.github.io/HeyMyComputer/sitemap.xml

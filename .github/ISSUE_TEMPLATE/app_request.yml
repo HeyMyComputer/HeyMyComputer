@@ -1,0 +1,19 @@
+name: App / Build Request
+description: Suggest an app or packaging improvement for community forks
+title: "[Request]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: app_id
+    attributes:
+      label: Upstream App ID (from HeyPuter/everything)
+      placeholder: "e.g., notes, email, wiki"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Explain the use case and confirm the app's upstream license (MIT vs AGPL-3.0).
+    validations:
+      required: true
