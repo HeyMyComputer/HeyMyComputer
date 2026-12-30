@@ -86,7 +86,7 @@
     "icon": "Chess.ico",
     "category": "Games",
     "description": "Play chess against the computer or a friend, with clocks and optional online play.",
-    "license": "MIT",
+    "license": "MIT / CC BY-SA 3.0",
     "source_path": "src/chess"
   },
   {

@@ -153,6 +153,46 @@ def render_caddyfile(cfg: dict) -> str:
             .replace("@@EXTRA@@", "\n\t\t".join(lines)))
 
 
+def stage_licenses(app_dir: Path, cfg: dict, st: Path) -> Path:
+    """Copy app license, third-party notices, Caddy Apache-2.0, and psutil BSD-3-Clause."""
+    lic_dir = st / "licenses"
+    lic_dir.mkdir(parents=True, exist_ok=True)
+    repo_licenses = ROOT.parent / "LICENSES"
+
+    # Copy any per-app licenses/ folder prepared alongside dist/
+    app_lics = app_dir / "licenses"
+    if app_lics.is_dir():
+        shutil.copytree(app_lics, lic_dir, dirs_exist_ok=True)
+
+    # Ensure core license texts are always present
+    app_lic_text = cfg.get("license", "")
+    if not (lic_dir / "LICENSE.txt").is_file() and repo_licenses.is_dir():
+        if "AGPL" in app_lic_text and (repo_licenses / "AGPL-3.0.txt").is_file():
+            shutil.copy2(repo_licenses / "AGPL-3.0.txt", lic_dir / "LICENSE.txt")
+        elif (repo_licenses / "MIT-HeyPuter-Everything.txt").is_file():
+            shutil.copy2(repo_licenses / "MIT-HeyPuter-Everything.txt", lic_dir / "LICENSE.txt")
+
+    for core in ("Apache-2.0-Caddy.txt", "BSD-3-Clause-psutil.txt"):
+        src_core = repo_licenses / core
+        if src_core.is_file() and not (lic_dir / core).is_file():
+            shutil.copy2(src_core, lic_dir / core)
+
+    # Record modification disclosure and upstream commit SHA (if provided in app.json)
+    upstream_sha = cfg.get("upstream_commit", "")
+    lines = [
+        f"App: {cfg['name']} ({cfg['id']}) v{cfg['version']}",
+        f"License: {app_lic_text or 'see LICENSE.txt'}",
+        f"Upstream repository: https://github.com/HeyPuter/everything",
+        f"Upstream source path: {cfg.get('source_path', '') or 'not specified'}",
+        f"Upstream commit SHA: {upstream_sha or 'not recorded'}",
+        "Modifications: open_with.html injected into staged dist/index.html (plus any app.json patches).",
+        "Local server: Caddy (Apache-2.0) bound to 127.0.0.1; psutil (BSD-3-Clause) process monitor.",
+        "Build pipeline: https://github.com/heymycomputer/heymycomputer",
+    ]
+    write_text(lic_dir / "BUILD-INFO.txt", "\n".join(lines) + "\n")
+    return lic_dir
+
+
 def stage(app_dir: Path, cfg: dict, dry_run: bool) -> Path:
     src = app_dir / "dist"
     if not (src / "index.html").exists():
@@ -163,6 +203,7 @@ def stage(app_dir: Path, cfg: dict, dry_run: bool) -> Path:
     shutil.copytree(src, st / "dist")
     apply_patches(st / "dist", cfg)
     inject_open_handler(st / "dist")
+    stage_licenses(app_dir, cfg, st)
 
     shutil.copy2(TOOLS / "launcher.py", st / "launcher.py")
     caddy = TOOLS / "caddy.exe"
@@ -257,6 +298,7 @@ def render_iss(cfg: dict, app_dir: Path, src_dir: Path) -> Path:
         "NAME": cfg["name"], "ID": cfg["id"], "GUID": cfg["app_guid"], "VERSION": str(cfg["version"]),
         "PUBLISHER_LINE": f"AppPublisher={cfg['publisher']}" if cfg["publisher"] else "",
         "EXE": exe, "OUTDIR": str(RELEASE), "SRCDIR": str(src_dir),
+        "LICENSESDIR": str(BUILD / cfg["id"] / "stage" / "licenses"),
         "SETUP_NAME": re.sub(r"\s+", "-", cfg["exe_name"]) + f"-Setup-{cfg['version']}",
         "ICON_LINE": f"SetupIconFile={icon}" if icon and icon.exists() else "",
         "REGISTRY": registry_lines(cfg),

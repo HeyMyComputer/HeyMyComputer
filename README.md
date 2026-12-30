@@ -144,7 +144,7 @@ Compiles `Packaging/dist/HeyMyComputer.exe` and embeds every cataloged `.exe` in
 |---|---|---|
 | **Backgammon** | Play backgammon against the computer or a friend, locally or online | MIT |
 | **Checkers** | American checkers against the computer or a friend | MIT |
-| **Chess** | Play chess against the computer or a friend, with clocks and optional online play | MIT |
+| **Chess** | Play chess against the computer or a friend, with clocks and optional online play | MIT / CC BY-SA 3.0 (pieces) |
 | **Solitaire** | Klondike (draw 1 or 3, Vegas scoring) and Spider solitaire, with optional cloud saves | MIT |
 | **Sudoku** | Four difficulty levels, daily puzzles, and hints that explain the logic | MIT |
 

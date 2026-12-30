@@ -95,7 +95,9 @@ DISCLAIMER_TEXT = """HEYMYCOMPUTER — DISCLAIMERS, LICENSING & OFFLINE USAGE NO
    • Antivirus tools may occasionally flag unsigned PyInstaller executables as
      false positives; verify checksums or build from source if unsure.
 
-4. OPEN-SOURCE LICENSES (MIXED: MIT, AGPL-3.0, APACHE-2.0, BSD-3-CLAUSE)
+4. OPEN-SOURCE LICENSES (MIXED: MIT, AGPL-3.0, LGPL-2.1, APACHE-2.0, MPL-2.0, CC BY-SA 3.0, BSD-3-CLAUSE)
+   • HeyMyComputer (build scripts, launcher & hub UI): MIT License
+     Copyright (c) 2026 HeyMyComputer Contributors
    • HeyPuter/everything (root repository): MIT License
      Copyright (c) 2026 Puter Technologies Inc.
    • Per-app AGPL-3.0 applications: The following apps in this suite carry their
@@ -106,21 +108,26 @@ DISCLAIMER_TEXT = """HEYMYCOMPUTER — DISCLAIMERS, LICENSING & OFFLINE USAGE NO
        - CAD (src/cad)
        - Circuits (src/circuits)
        - Parametric (src/parametric) — Copyright (c) 2026 Parametric contributors
-       - PDF (src/pdf)
+         (includes replicad-opencascadejs WASM under LGPL-2.1-only, kept replaceable)
+       - PDF (src/pdf) — includes Liberation Sans (GPL-2.0 w/ font exception)
        - Photo Studio (src/photo-studio)
        - Presentation (src/presentation)
-       - Spreadsheet (src/spreadsheet)
-       - Vector Studio (src/vector-studio)
+       - Spreadsheet (src/spreadsheet) — includes SheetJS & Apache POI (Apache-2.0)
+       - Vector Studio (src/vector-studio) — includes French Hunspell dictionary (MPL-2.0)
        - Video Studio (src/video-studio)
        - Whiteboard (src/whiteboard)
      (Additionally in upstream repo: src/email and src/notes are AGPL-3.0.)
-   • Caddy web server (v2.11.9, caddy.exe): Apache License 2.0
+   • Chess (src/chess): MIT code; Cburnett piece images by Colin M.L. Burnett
+     are licensed under CC BY-SA 3.0 (see Third-Party Notices tab).
+   • Caddy web server (caddy.exe): Apache License 2.0
      https://github.com/caddyserver/caddy
    • psutil (launcher process monitor): BSD 3-Clause License
+   • Pillow (icon rendering): HPND License
+   • PyYAML (builder dependency): MIT License
    • PyInstaller (executable packager): GPL-2.0 with bootloader exception
-   • Inno Setup (Windows installer generator): Inno Setup License
-   • Bundled third-party libraries and fonts carry their own respective licenses.
-     Browse the full texts in the tabs above.
+   • Inno Setup 6 (Windows installer generator): Inno Setup License
+   • Bundled third-party libraries, dictionaries, and fonts carry their own
+     respective licenses. Browse the full texts in the tabs above.
 
 5. DISCLOSURE OF MODIFICATIONS & CORRESPONDING SOURCE (AGPL-3.0)
    When building individual installers from HeyPuter/everything, the App Factory
@@ -128,10 +135,10 @@ DISCLAIMER_TEXT = """HEYMYCOMPUTER — DISCLAIMERS, LICENSING & OFFLINE USAGE NO
    into staged copies of dist/index.html (and optional JS patches where
    configured in app.json) so Windows double-click / "Open with" works locally.
    Each app is served locally on a unique 127.0.0.1 port via Caddy.
-   • Upstream source code: https://github.com/HeyPuter/everything
-   • Caddy source code:    https://github.com/caddyserver/caddy
-   • Build & packaging scripts: available in the accompanying "For Github"
-     source repository published alongside these installers.
+   • Upstream source code:   https://github.com/HeyPuter/everything
+   • Pinned upstream commit: 29453aee8ca22aa6128d7eb7a5e91353de000631 (v1.0.1+)
+   • Caddy source code:      https://github.com/caddyserver/caddy
+   • Build & packaging repo: https://github.com/heymycomputer/heymycomputer
 """
 
 
@@ -271,10 +278,29 @@ class HeyMyComputerApp(tk.Tk):
         nb.pack(fill="both", expand=True, padx=18, pady=12)
 
         self._add_text_tab(nb, "Disclaimers", DISCLAIMER_TEXT)
+        self._add_text_tab(
+            nb,
+            "HeyMyComputer (MIT)",
+            read_text_safe(LICENSES_DIR / "MIT-HeyMyComputer.txt")
+            + "\n\n"
+            + read_text_safe(LICENSES_DIR / "NOTICE-HeyMyComputer.txt"),
+        )
         self._add_text_tab(nb, "MIT (HeyPuter)", read_text_safe(LICENSES_DIR / "MIT-HeyPuter-Everything.txt"))
         self._add_text_tab(nb, "AGPL-3.0 (Apps)", read_text_safe(LICENSES_DIR / "AGPL-3.0.txt"))
         self._add_text_tab(nb, "Apache-2.0 (Caddy)", read_text_safe(LICENSES_DIR / "Apache-2.0-Caddy.txt"))
         self._add_text_tab(nb, "BSD-3 (psutil)", read_text_safe(LICENSES_DIR / "BSD-3-Clause-psutil.txt"))
+        self._add_text_tab(
+            nb,
+            "Tooling",
+            "=== Pillow (HPND) ===\n"
+            + read_text_safe(LICENSES_DIR / "HPND-Pillow.txt")
+            + "\n\n=== PyYAML (MIT) ===\n"
+            + read_text_safe(LICENSES_DIR / "MIT-PyYAML.txt")
+            + "\n\n=== Inno Setup 6 ===\n"
+            + read_text_safe(LICENSES_DIR / "Inno-Setup-License.txt")
+            + "\n\n=== PyInstaller (GPL-2.0 w/ Bootloader Exception) ===\n"
+            + read_text_safe(LICENSES_DIR / "GPL-2.0-PyInstaller.txt"),
+        )
         self._add_third_party_tab(nb)
 
         self.license_footer = tk.Frame(self.license_page, bg=BG, padx=20, pady=14)

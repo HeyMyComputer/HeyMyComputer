@@ -89,7 +89,75 @@ def run_logged(command: str, cwd: Path) -> None:
         raise RuntimeError(f"Command failed ({p.returncode}): {command}\n{output[-4000:]}")
 
 
-def download_caddy(dest_dir: Path) -> Path:
+def detect_git_sha(repo_root: Path) -> str:
+    """Return HEAD commit SHA if repo_root is a Git checkout, else empty string."""
+    if not (repo_root / ".git").exists():
+        return ""
+    try:
+        p = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return p.stdout.strip() if p.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def copy_app_licenses(
+    app_dir: Path,
+    repo_root: Path,
+    dest_dir: Path,
+    caddy_license: Path | None,
+    upstream_sha: str,
+    caddy_tag: str,
+) -> None:
+    """Bundle app license, third-party notices, Caddy Apache-2.0 text, and source SHA."""
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    app_lic = app_dir / "LICENSE"
+    root_lic = repo_root / "LICENSE"
+    if app_lic.is_file():
+        shutil.copy2(app_lic, dest_dir / "LICENSE.txt")
+    elif root_lic.is_file():
+        shutil.copy2(root_lic, dest_dir / "LICENSE.txt")
+
+    tp_dir = dest_dir / "third_party"
+    for p in sorted(app_dir.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = str(p.relative_to(app_dir)).replace("\\", "/")
+        if rel == "LICENSE":
+            continue
+        if "/tmp/" in "/" + rel or "/tests/" in "/" + rel or "/node_modules/" in "/" + rel:
+            continue
+        if p.suffix.lower() in {".js", ".mjs", ".ts", ".py", ".json", ".css", ".html", ".svg", ".png"}:
+            continue
+        low = p.name.lower()
+        if any(k in low for k in ("license", "copying", "notice", "third_party", "third-party", "ofl")):
+            target = tp_dir / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, target)
+
+    if caddy_license and caddy_license.is_file():
+        shutil.copy2(caddy_license, dest_dir / "Apache-2.0-Caddy.txt")
+    else:
+        fallback = Path(__file__).resolve().parent.parent / "LICENSES" / "Apache-2.0-Caddy.txt"
+        if fallback.is_file():
+            shutil.copy2(fallback, dest_dir / "Apache-2.0-Caddy.txt")
+
+    info_lines = [
+        "Upstream repository: https://github.com/HeyPuter/everything",
+        f"Upstream commit SHA: {upstream_sha or 'unknown (not a Git checkout)'}",
+        f"Source path: {app_dir.relative_to(repo_root)}",
+        f"Caddy version: {caddy_tag or 'local/unspecified'}",
+        "Caddy source/license (Apache-2.0): https://github.com/caddyserver/caddy",
+    ]
+    (dest_dir / "SOURCE-COMMIT.txt").write_text("\n".join(info_lines) + "\n", encoding="utf-8")
+
+
+def download_caddy(dest_dir: Path) -> tuple[Path, Path | None, str]:
     dest_dir.mkdir(parents=True, exist_ok=True)
     api_url = "https://api.github.com/repos/caddyserver/caddy/releases/latest"
     req = urllib.request.Request(api_url, headers={"User-Agent": "HeyMyComputer-Local-Builder"})
@@ -106,12 +174,14 @@ def download_caddy(dest_dir: Path) -> Path:
     if not asset:
         raise RuntimeError("Official Caddy release has no windows_amd64 ZIP asset.")
 
+    tag = release.get("tag_name") or ""
     archive = dest_dir / asset["name"]
-    print(f"Downloading Caddy {release.get('tag_name')} ({asset['name']})...")
+    print(f"Downloading Caddy {tag} ({asset['name']})...")
     req = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "HeyMyComputer-Local-Builder"})
     with urllib.request.urlopen(req, timeout=120) as resp, archive.open("wb") as out:
         shutil.copyfileobj(resp, out)
 
+    caddy_license: Path | None = None
     with zipfile.ZipFile(archive, "r") as z:
         member = next((name for name in z.namelist() if name.lower().endswith("caddy.exe")), None)
         if not member:
@@ -119,16 +189,33 @@ def download_caddy(dest_dir: Path) -> Path:
         caddy_exe = dest_dir / "caddy.exe"
         caddy_exe.write_bytes(z.read(member))
 
-    print(f"Caddy ready: {caddy_exe} ({release.get('tag_name')})")
-    return caddy_exe
+        lic_member = next((name for name in z.namelist() if Path(name).name.lower() == "license"), None)
+        if lic_member:
+            caddy_license = dest_dir / "Apache-2.0-Caddy.txt"
+            caddy_license.write_bytes(z.read(lic_member))
+
+    print(f"Caddy ready: {caddy_exe} ({tag})")
+    return caddy_exe, caddy_license, tag
 
 
-def package_app(slug: str, dist: Path, rel: str, caddy_exe: Path, staging_root: Path, output_dir: Path) -> Path:
+def package_app(
+    slug: str,
+    dist: Path,
+    rel: str,
+    repo_root: Path,
+    caddy_exe: Path,
+    caddy_license: Path | None,
+    caddy_tag: str,
+    upstream_sha: str,
+    staging_root: Path,
+    output_dir: Path,
+) -> Path:
     display = slug.replace("-", " ").title()
     folder = staging_root / slug
     folder.mkdir(parents=True, exist_ok=True)
     shutil.copytree(dist, folder / "dist")
     shutil.copy2(caddy_exe, folder / "caddy.exe")
+    copy_app_licenses(repo_root / rel, repo_root, folder / "licenses", caddy_license, upstream_sha, caddy_tag)
 
     (folder / "Caddyfile").write_text(
         ":8080 {\n    root * ./dist\n    try_files {path} {path}/ /index.html\n    file_server\n}\n",
@@ -159,7 +246,10 @@ def package_app(slug: str, dist: Path, rel: str, caddy_exe: Path, staging_root: 
         "and other remote services may still need internet access. Build success does not guarantee "
         "runtime compatibility. Some apps need special server configuration or environment variables.\n\n"
         f"Source folder: {rel}\n"
+        f"Upstream commit SHA: {upstream_sha or 'unknown (not a Git checkout)'}\n"
         "Upstream repo: https://github.com/HeyPuter/everything\n"
+        "Licenses & notices: see the licenses/ folder in this archive.\n"
+        f"Caddy version: {caddy_tag or 'local/unspecified'}\n"
         "Caddy source/license (Apache-2.0): https://github.com/caddyserver/caddy\n"
     )
     (folder / "README-Windows.txt").write_text(readme, encoding="utf-8")
@@ -261,20 +351,28 @@ def main() -> int:
 
     packaged = []
     if built:
+        upstream_sha = detect_git_sha(repo_root)
         if args.caddy_exe:
             if not args.caddy_exe.is_file():
                 raise SystemExit(f"ERROR: --caddy-exe not found: {args.caddy_exe}")
             caddy_exe = args.caddy_exe.resolve()
+            sibling_lic = caddy_exe.parent / "LICENSE"
+            caddy_license = sibling_lic if sibling_lic.is_file() else None
+            caddy_tag = ""
             print(f"Using local Caddy: {caddy_exe}")
         else:
-            caddy_exe = download_caddy(work / "caddy-win")
+            caddy_exe, caddy_license, caddy_tag = download_caddy(work / "caddy-win")
 
         staging_root = work / "packages"
         if staging_root.exists():
             shutil.rmtree(staging_root)
         staging_root.mkdir(parents=True, exist_ok=True)
         for slug, dist, rel in built:
-            packaged.append(package_app(slug, dist, rel, caddy_exe, staging_root, output_dir))
+            packaged.append(
+                package_app(
+                    slug, dist, rel, repo_root, caddy_exe, caddy_license, caddy_tag, upstream_sha, staging_root, output_dir
+                )
+            )
 
     print("\n=== BUILD REPORT ===")
     for r in results:
