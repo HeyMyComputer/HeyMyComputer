@@ -1,0 +1,249 @@
+name: Build & Publish Windows Hub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to publish"
+        required: true
+        default: "v1.0.1"
+      upstream_sha:
+        description: "Pinned HeyPuter/everything commit SHA"
+        required: true
+        default: "29453aee8ca22aa6128d7eb7a5e91353de000631"
+      delete_old_release:
+        description: "Delete v1.0.0 after v1.0.1 is verified and uploaded"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-hub:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout HeyMyComputer
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned HeyPuter/everything
+        uses: actions/checkout@v4
+        with:
+          repository: HeyPuter/everything
+          ref: ${{ inputs.upstream_sha }}
+          path: upstream-everything
+          fetch-depth: 1
+
+      - name: Verify pinned upstream commit SHA
+        shell: pwsh
+        run: |
+          $actual = (git -C upstream-everything rev-parse HEAD).Trim()
+          Write-Host "Upstream HEAD: $actual"
+          if ($actual -ne "${{ inputs.upstream_sha }}") {
+            throw "Expected upstream SHA ${{ inputs.upstream_sha }} but got $actual"
+          }
+          "UPSTREAM_SHA=$actual" >> $env:GITHUB_ENV
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found after install" }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+
+      - name: Install Python dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r builder/requirements.txt -r app-factory/requirements.txt -r Packaging/requirements.txt
+
+      - name: Download official Caddy (Windows amd64) and LICENSE
+        shell: pwsh
+        run: |
+          @'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("builder").resolve()))
+          import build_portable_frontends as bpf
+          caddy_exe, caddy_lic, caddy_tag = bpf.download_caddy(Path("app-factory/tools"))
+          if caddy_lic and caddy_lic.is_file():
+              print(f"Caddy {caddy_tag} LICENSE extracted: {caddy_lic}")
+          print(f"CADDY_TAG={caddy_tag}")
+          with open(Path.home() / "caddy_tag.txt", "w", encoding="utf-8") as f:
+              f.write(caddy_tag)
+          '@ | python -
+          $tag = (Get-Content "$HOME\caddy_tag.txt" -Raw).Trim()
+          "CADDY_TAG=$tag" >> $env:GITHUB_ENV
+
+      - name: Build all 32 frontends and stage into app-factory/apps/
+        shell: pwsh
+        run: |
+          @'
+          import json, os, shutil, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("builder").resolve()))
+          import build_portable_frontends as bpf
+
+          repo_root = Path("upstream-everything").resolve()
+          upstream_sha = os.environ["UPSTREAM_SHA"]
+          caddy_tag = os.environ.get("CADDY_TAG", "")
+          caddy_lic = Path("app-factory/tools/Apache-2.0-Caddy.txt")
+          catalog = json.loads(Path("Packaging/apps_catalog.json").read_text(encoding="utf-8"))
+          icons_dir = Path("Packaging/icons").resolve()
+          apps_root = Path("app-factory/apps").resolve()
+
+          failures = []
+          for idx, entry in enumerate(catalog):
+              app_id = entry["id"]
+              src_dir = repo_root / entry["source_path"]
+              print(f"\n=== [{idx+1}/{len(catalog)}] Building {entry['name']} ({entry['source_path']}) ===")
+              try:
+                  pkg_file = src_dir / "package.json"
+                  if not pkg_file.is_file():
+                      raise FileNotFoundError(f"Missing {pkg_file}")
+                  install_cmd = "npm ci" if (src_dir / "package-lock.json").is_file() else "npm install"
+                  bpf.run_logged(install_cmd, src_dir)
+                  bpf.run_logged("npm run build", src_dir)
+                  dist = src_dir / "dist"
+                  if not dist.is_dir() or not any(dist.iterdir()):
+                      raise RuntimeError("Build succeeded but dist/ is missing or empty")
+
+                  stage_app = apps_root / app_id
+                  if stage_app.exists():
+                      shutil.rmtree(stage_app)
+                  stage_app.mkdir(parents=True)
+                  shutil.copytree(dist, stage_app / "dist")
+
+                  bpf.copy_app_licenses(
+                      src_dir,
+                      repo_root,
+                      stage_app / "licenses",
+                      caddy_lic if caddy_lic.is_file() else None,
+                      upstream_sha,
+                      caddy_tag,
+                  )
+
+                  icon_name = entry.get("icon", "")
+                  if icon_name and (icons_dir / icon_name).is_file():
+                      shutil.copy2(icons_dir / icon_name, stage_app / icon_name)
+                  else:
+                      icon_name = ""
+
+                  app_cfg = {
+                      "name": entry["name"],
+                      "id": app_id,
+                      "version": "1.0.0",
+                      "publisher": "HeyMyComputer (Community Rebuild)",
+                      "port": 8101 + idx,
+                      "extensions": [],
+                      "set_default_association": False,
+                      "icon": icon_name,
+                      "spa": True,
+                      "license": entry["license"],
+                      "source_path": entry["source_path"],
+                      "upstream_commit": upstream_sha,
+                      "extra_caddy": [],
+                      "patches": [],
+                  }
+                  (stage_app / "app.json").write_text(json.dumps(app_cfg, indent=2) + "\n", encoding="utf-8")
+              except Exception as exc:
+                  print(f"FAILED {app_id}: {exc}")
+                  failures.append((app_id, str(exc)))
+
+          if failures:
+              print("\nFAILURES:")
+              for aid, err in failures:
+                  print(f"  - {aid}: {err}")
+              raise SystemExit(1)
+          print(f"\nAll {len(catalog)} frontends built and staged successfully.")
+          '@ | python -
+
+      - name: Build all 32 standalone Windows installers (PyInstaller + Inno Setup 6)
+        shell: pwsh
+        run: |
+          python app-factory/tools/build_app.py --all
+          New-Item -ItemType Directory -Force -Path "Built exe files" | Out-Null
+          Copy-Item "app-factory/release/*.exe" "Built exe files/" -Force
+          $count = (Get-ChildItem "Built exe files/*.exe").Count
+          Write-Host "Built installers count: $count"
+          if ($count -ne 32) { throw "Expected 32 installers, got $count" }
+
+      - name: Build self-contained HeyMyComputer.exe hub
+        shell: pwsh
+        run: |
+          python Packaging/build_heymycomputer.py
+          $exe = "Packaging/dist/HeyMyComputer.exe"
+          if (-not (Test-Path $exe)) { throw "HeyMyComputer.exe missing!" }
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
+          $size = (Get-Item $exe).Length
+          Write-Host "HeyMyComputer.exe size=$size sha256=$hash"
+          "$hash  HeyMyComputer.exe" | Set-Content -Path "Packaging/dist/SHA256SUMS.txt" -Encoding ascii
+          "EXE_SHA256=$hash" >> $env:GITHUB_ENV
+          "EXE_SIZE=$size" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ inputs.release_tag }}"
+          $sha = "${{ env.UPSTREAM_SHA }}"
+          $hash = "${{ env.EXE_SHA256 }}"
+          $caddy = "${{ env.CADDY_TAG }}"
+          $notes = @"
+          ## HeyMyComputer $tag — 32 Offline Windows Apps (Pinned & Compliant Rebuild)
+
+          A self-contained Windows 10/11 installer hub (``HeyMyComputer.exe``) rebuilt cleanly on ``windows-latest`` using this repository's 3-stage pipeline (``builder/`` → ``app-factory/`` → ``Packaging/``) from a **pinned** commit of [``HeyPuter/everything``](https://github.com/HeyPuter/everything).
+
+          ### Pinned Source & Verification
+          - **Upstream repository:** https://github.com/HeyPuter/everything
+          - **Pinned upstream commit SHA:** ``$sha``
+          - **Caddy version:** ``$caddy`` (**Apache-2.0**, ``LICENSE`` bundled in every installer)
+          - **Build repository:** https://github.com/heymycomputer/heymycomputer
+          - **SHA-256 (``HeyMyComputer.exe``):**
+          ``````text
+          $hash
+          ``````
+          ``````powershell
+          Get-FileHash .\HeyMyComputer.exe -Algorithm SHA256
+          ``````
+
+          ### Compliance Improvements Over v1.0.0
+          - Built from an exact, pinned ``HeyPuter/everything`` commit SHA (``$sha``) for AGPL-3.0 Corresponding Source compliance.
+          - Every standalone installer now bundles its own ``{app}\licenses\`` directory containing the app license, third-party notices, Caddy Apache-2.0 text, psutil BSD-3-Clause text, and ``BUILD-INFO.txt``.
+          - Hub UI and repository now include all **76** per-app third-party license/notice/dictionary/font files (including **LGPL-2.1-only** ``replicad-opencascadejs``, **MPL-2.0** French dictionary, **CC BY-SA 3.0** chess pieces, **Apache-2.0** SheetJS/POI/Caladea, and tooling licenses).
+          - Modification notices added to injected ``open_with.html`` / ``open_helper.js``.
+
+          ### Included Applications (32)
+          - **Office:** Documents, PDF, Presentation, Spreadsheet, Whiteboard
+          - **Creative:** 3D Studio, Audio Studio, Music Studio, Photo Studio, Vector Studio, Video Studio
+          - **Engineering:** Building Design, CAD, Circuits, Parametric
+          - **Business & Productivity:** Accounting, Cap Table, Childcare, Contracts, CRM, Expense, Field Service, Fleet, Invoicing, Legal, Property Management, Time Tracking
+          - **Games:** Backgammon, Checkers, Chess (code MIT; pieces CC BY-SA 3.0), Solitaire, Sudoku
+
+          ### Disclaimers & Requirements
+          - **Browser required:** Microsoft Edge or Google Chrome is required on Windows.
+          - **Offline limitations:** No cloud backend services are bundled; features requiring Puter accounts, cloud storage, remote APIs, or online multiplayer may require internet access.
+          - **No warranty / no affiliation:** Provided "AS IS" without warranty. Independent packaging project — not affiliated with Puter Technologies Inc. or any commercial software vendor referenced in app descriptions.
+          - **Unsigned executable:** Antivirus tools may occasionally flag unsigned PyInstaller binaries as false positives.
+          "@
+          Set-Content -Path "release_notes.md" -Value $notes -Encoding utf8
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag "Packaging/dist/HeyMyComputer.exe" "Packaging/dist/SHA256SUMS.txt" --clobber
+            gh release edit $tag --title "HeyMyComputer $tag" --notes-file "release_notes.md" --latest
+          } else {
+            gh release create $tag "Packaging/dist/HeyMyComputer.exe" "Packaging/dist/SHA256SUMS.txt" --title "HeyMyComputer $tag" --notes-file "release_notes.md" --latest
+          }
