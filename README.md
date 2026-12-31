@@ -21,7 +21,7 @@
 
 ## How the 3-Stage Pipeline Works
 
-`HeyMyComputer` is built so you can package **one app, a custom selection, or the full suite** from `HeyPuter/everything` for local, offline-first use on Windows 10 and 11 — with no Google Colab or Google Drive required:
+`HeyMyComputer` is built so you can package **one app, a custom selection, or the full suite** from `HeyPuter/everything` for local, offline-first use on Windows 10 and 11:
 
 ```text
 HeyPuter/everything (local ZIP or folder)
@@ -165,7 +165,7 @@ Compiles `Packaging/dist/HeyMyComputer.exe` and embeds every cataloged `.exe` in
 </details>
 
 <details>
-<summary><b>Why is HeyMyComputer.exe ~822 MB and why does antivirus sometimes warn?</b></summary>
+<summary><b>Why is HeyMyComputer.exe ~800 MB and why does antivirus sometimes warn?</b></summary>
 <p>It embeds 32 standalone LZMA2-compressed installers inside one unsigned PyInstaller archive. Unsigned PyInstaller binaries occasionally trigger false-positive warnings — always verify the SHA-256 hash or build from source.</p>
 </details>
 
