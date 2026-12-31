@@ -4,12 +4,12 @@
 
 **Turn any or all web apps from [`HeyPuter/everything`](https://github.com/HeyPuter/everything) into portable Windows packages (`dist/` + `caddy.exe` + `Caddyfile` + `.bat`), standalone `.exe` installers, and a single self-contained hub (`HeyMyComputer.exe`).**
 
-[![Latest Release](https://img.shields.io/github/v/release/HeyMyComputer/HeyMyComputer?label=Download%20v1.0.0%20(32%20Apps)&color=2563eb)](https://github.com/HeyMyComputer/HeyMyComputer/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/HeyMyComputer/HeyMyComputer?label=Download%20v1.0.1%20(32%20Apps)&color=2563eb)](https://github.com/HeyMyComputer/HeyMyComputer/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D4)](https://github.com/HeyMyComputer/HeyMyComputer/releases/latest)
 [![Build Scripts](https://img.shields.io/badge/Build%20Scripts-MIT-green)](LICENSE)
 [![Upstream](https://img.shields.io/badge/Upstream-HeyPuter%2Feverything-black)](https://github.com/HeyPuter/everything)
 
-[**How It Works**](#how-the-3-stage-pipeline-works) · [**Build From Source**](#build-from-source-developers) · [**Download v1.0.0 (32 Apps)**](#download-pre-built-v100-hub-end-users) · [**Included Apps**](#apps-included-in-v100-32) · [**FAQ**](#frequently-asked-questions) · [**Licensing**](#licensing--compliance)
+[**How It Works**](#how-the-3-stage-pipeline-works) · [**Build From Source**](#build-from-source-developers) · [**Download v1.0.1 (32 Apps)**](#download-pre-built-v101-hub-end-users) · [**Included Apps**](#apps-included-in-v101-32) · [**FAQ**](#frequently-asked-questions) · [**Licensing**](#licensing--compliance)
 
 </div>
 
@@ -39,7 +39,7 @@ Single self-contained hub executable (HeyMyComputer.exe)
 (Tkinter UI + uncompressed ZIP_STORED overlay extracting one installer on demand)
 ```
 
-> **No pre-built `.exe` binaries are committed to Git.** The compiled `v1.0.0` `HeyMyComputer.exe` (bundling 32 apps) is published in [**GitHub Releases**](https://github.com/HeyMyComputer/HeyMyComputer/releases/latest).
+> **No pre-built `.exe` binaries are committed to Git.** The compiled `v1.0.1` `HeyMyComputer.exe` (bundling 32 apps) is published in [**GitHub Releases**](https://github.com/HeyMyComputer/HeyMyComputer/releases/latest).
 
 > **Independent Project & Trademark Notice:** HeyMyComputer is an independent open-source packaging project and is **not** affiliated with, endorsed by, or sponsored by Puter Technologies Inc. or any commercial software vendor referenced below. Commercial product names are used strictly in plain text for identification and category comparison (nominative fair use). All trademarks belong to their respective owners.
 
@@ -79,14 +79,14 @@ Compiles `Packaging/dist/HeyMyComputer.exe` and embeds every cataloged `.exe` in
 
 ---
 
-## Download Pre-Built `v1.0.0` Hub (End Users)
+## Download Pre-Built `v1.0.1` Hub (End Users)
 
-1. Go to [**Releases → v1.0.0**](https://github.com/HeyMyComputer/HeyMyComputer/releases/latest) and download **`HeyMyComputer.exe`**.
+1. Go to [**Releases → v1.0.1**](https://github.com/HeyMyComputer/HeyMyComputer/releases/latest) and download **`HeyMyComputer.exe`**.
 2. *(Recommended)* Verify the SHA-256 checksum:
    ```powershell
    Get-FileHash .\HeyMyComputer.exe -Algorithm SHA256
    ```
-   Expected hash: `7C9443B92309791C49EB4625EE190F0112411FA7CD214CD5B3C074ED47B28F25`
+   Expected hash: `0E7710DA7CE384D2B1604262A7C1B8E6C07985F8590E990F60088C8738219C60`
 3. Launch `HeyMyComputer.exe` *(cold startup takes ~15 seconds while the single-file archive initializes)*.
 4. Review **Disclaimers & Open-Source Licenses**, click **I Understand & Continue**, and click any app icon to install it.
 
@@ -94,7 +94,7 @@ Compiles `Packaging/dist/HeyMyComputer.exe` and embeds every cataloged `.exe` in
 
 ---
 
-## Apps Included in `v1.0.0` (32)
+## Apps Included in `v1.0.1` (32)
 
 ### Office & Document Suite
 | App | Description & Common Commercial Alternatives* | License |
@@ -165,13 +165,13 @@ Compiles `Packaging/dist/HeyMyComputer.exe` and embeds every cataloged `.exe` in
 </details>
 
 <details>
-<summary><b>Why is HeyMyComputer.exe ~845 MB and why does antivirus sometimes warn?</b></summary>
+<summary><b>Why is HeyMyComputer.exe ~822 MB and why does antivirus sometimes warn?</b></summary>
 <p>It embeds 32 standalone LZMA2-compressed installers inside one unsigned PyInstaller archive. Unsigned PyInstaller binaries occasionally trigger false-positive warnings — always verify the SHA-256 hash or build from source.</p>
 </details>
 
 <details>
 <summary><b>Is this project actively maintained?</b></summary>
-<p>The <code>v1.0.0</code> release is published as a standalone snapshot (December 2026) and is not actively maintained by the original author. Forks and community-built releases are welcome under the applicable open-source licenses.</p>
+<p>The <code>v1.0.1</code> release is published as a standalone snapshot (December 2026) and is not actively maintained by the original author. Forks and community-built releases are welcome under the applicable open-source licenses.</p>
 </details>
 
 ---
@@ -179,7 +179,7 @@ Compiles `Packaging/dist/HeyMyComputer.exe` and embeds every cataloged `.exe` in
 ## Licensing & Compliance
 
 - **Build scripts, launcher & hub UI:** **MIT License** — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
-- **Upstream `HeyPuter/everything` apps:** Root is **MIT** (`Copyright (c) 2026 Puter Technologies Inc.`); **15 apps are AGPL-3.0** (13 in `v1.0.0`; `email` and `notes` are also AGPL-3.0 upstream if you package them later).
+- **Upstream `HeyPuter/everything` apps:** Root is **MIT** (`Copyright (c) 2026 Puter Technologies Inc.`); **15 apps are AGPL-3.0** (13 in `v1.0.1`; `email` and `notes` are also AGPL-3.0 upstream if you package them later).
 - **Tooling dependencies:** **Caddy v2.11.9** (Apache-2.0, downloaded at build time), **psutil** (BSD-3-Clause), **PyYAML** (MIT), **Pillow** (HPND), **PyInstaller** (GPL-2.0 w/ exception), **Inno Setup 6** (Inno Setup License).
 - **Full audit & modification disclosures:** See [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md) and [`LICENSES/`](LICENSES/).
 

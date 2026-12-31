@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Note: `v1.0.0` is a standalone snapshot and is not actively maintained by the original author. Issues help document problems for forks and future contributors.
+        Note: `v1.0.1` is a standalone snapshot built from pinned `HeyPuter/everything` commit `29453aee8ca22aa6128d7eb7a5e91353de000631`. Issues help document problems for forks and future contributors.
   - type: input
     id: app_name
     attributes:
